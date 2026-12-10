@@ -210,7 +210,7 @@ class IOSTunnelServer:
                     if connection_info:
                         self.sessions[connection_info['udid']] = connection_info
                         self.logger.info(f'New session added: {connection_info}')
-                elif 'Disconnected from tunnel' in line:
+                elif 'disconnected from tunnel' in line:
                     disconnected_session = self.parse_disconnection_info(line)
                     if disconnected_session:
                         removed_session = self.sessions.pop(disconnected_session['udid'], None)

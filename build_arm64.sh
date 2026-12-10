@@ -8,8 +8,6 @@ python_path=/opt/homebrew/bin/python3
 
 architectures=("arm64")
 for arch in "${architectures[@]}"; do
-  # pip installは入っているパッケージを更新しないため、前回のvenvの古い版のまま作られないよう毎回作り直す
-  rm -rf venv_${arch}
   arch -${arch} ${python_path} -m venv venv_${arch}
   source venv_${arch}/bin/activate
 
@@ -18,8 +16,7 @@ for arch in "${architectures[@]}"; do
 
   arch -${arch} pip install flask
   arch -${arch} pip install requests
-  # ios_device/util/ca.pyが使うX509ReqとX509ExtensionはpyOpenSSL 26.2以降で削除されたため、それより前の版に限る
-  arch -${arch} pip install "pyOpenSSL<26.2"
+  arch -${arch} pip install pyOpenSSL
   arch -${arch} pip install pyasn1
   arch -${arch} pip install construct
   arch -${arch} pip install hyperframe
