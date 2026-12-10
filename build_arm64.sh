@@ -8,6 +8,8 @@ python_path=/opt/homebrew/bin/python3
 
 architectures=("arm64")
 for arch in "${architectures[@]}"; do
+  # pip installは入っているパッケージを更新しないため、前回のvenvの古い版のまま作られないよう毎回作り直す
+  rm -rf venv_${arch}
   arch -${arch} ${python_path} -m venv venv_${arch}
   source venv_${arch}/bin/activate
 
