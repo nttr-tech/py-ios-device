@@ -20,7 +20,8 @@ for arch in "${architectures[@]}"; do
   arch -${arch} pip install requests
   # cryptography 49以降はx86_64のwheelが無く、ソースからビルドするとHomebrewのOpenSSLにリンクされて
   # PyInstallerが同梱するPythonのOpenSSLとぶつかり起動できないため、wheelのある版に限る
-  arch -${arch} pip install --only-binary=cryptography pyOpenSSL
+  # ios_device/util/ca.pyが使うX509ReqとX509ExtensionはpyOpenSSL 26.2以降で削除されたため、それより前の版に限る
+  arch -${arch} pip install --only-binary=cryptography "pyOpenSSL<26.2"
   arch -${arch} pip install pyasn1
   arch -${arch} pip install construct
   arch -${arch} pip install hyperframe
