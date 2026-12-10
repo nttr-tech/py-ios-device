@@ -8,6 +8,8 @@ python_path=/usr/local/bin/python3
 
 architectures=("x86_64")
 for arch in "${architectures[@]}"; do
+  # 前回のvenvに残ったcryptographyを使うと下の--only-binaryが効かないため、毎回作り直す
+  rm -rf venv_${arch}
   arch -${arch} ${python_path} -m venv venv_${arch}
   source venv_${arch}/bin/activate
 
@@ -16,13 +18,17 @@ for arch in "${architectures[@]}"; do
 
   arch -${arch} pip install flask
   arch -${arch} pip install requests
-  arch -${arch} pip install pyOpenSSL
+  # cryptography 49以降はx86_64のwheelが無く、ソースからビルドするとHomebrewのOpenSSLにリンクされて
+  # PyInstallerが同梱するPythonのOpenSSLとぶつかり起動できないため、wheelのある版に限る
+  # ios_device/util/ca.pyが使うX509ReqとX509ExtensionはpyOpenSSL 26.2以降で削除されたため、それより前の版に限る
+  arch -${arch} pip install --only-binary=cryptography "pyOpenSSL<26.2"
   arch -${arch} pip install pyasn1
   arch -${arch} pip install construct
   arch -${arch} pip install hyperframe
   arch -${arch} pip install coloredlogs
 
-  pyinstaller --onefile --name ios_tunnel_server \
+  # Pythonがユニバーサルバイナリの場合、arm64のMacではarchを付けないとarm64向けにビルドされる
+  arch -${arch} pyinstaller --onefile --name ios_tunnel_server \
   --distpath dist/${arch} \
   --hidden-import ios_device \
   --hidden-import flask \
@@ -32,7 +38,7 @@ for arch in "${architectures[@]}"; do
   --collect-all requests \
   ios_tunnel_server.py
 
-  pyinstaller --onefile --name ios17_monitor \
+  arch -${arch} pyinstaller --onefile --name ios17_monitor \
   --distpath dist/${arch} \
   --hidden-import ios_device \
   --hidden-import requests \
